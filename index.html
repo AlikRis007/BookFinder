@@ -3,875 +3,377 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090b0d">
 <title>BookFinder — поиск книг</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#090b0d;--panel:#121619;--panel2:#191f23;
-  --border:#283137;--text:#f2f5f4;--muted:#929e9a;
-  --accent:#70e0b1;--danger:#ff7777;
-}
+:root{--bg:#090b0d;--panel:#121719;--panel2:#192124;--border:#293438;--text:#f2f5f4;--muted:#94a09c;--accent:#70e0b1;--red:#ff7777;--yellow:#e9c879}
 *{box-sizing:border-box}
-body{
-  margin:0;min-height:100vh;
-  background:radial-gradient(ellipse at 50% -20%,#183c30 0,transparent 42%),var(--bg);
-  color:var(--text);font:15px Inter,system-ui,sans-serif
-}
-button,input,select{font:inherit}
-button{cursor:pointer}
-.shell{max-width:1200px;margin:auto;padding:0 22px}
-header{
-  position:sticky;top:0;z-index:10;
-  background:#090b0ded;backdrop-filter:blur(16px);
-  border-bottom:1px solid var(--border)
-}
-.nav{min-height:68px;display:flex;align-items:center;gap:20px}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#183c30,transparent 43%),var(--bg);color:var(--text);font:15px Inter,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}
+.shell{max-width:1200px;margin:auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:#090b0ded;backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav{min-height:68px;display:flex;align-items:center;gap:15px}
 .brand{font-size:21px;font-weight:800;color:var(--text);text-decoration:none}
-.brand span{color:var(--accent)}
+.brand span,h1 span{color:var(--accent)}
 .tabs{margin-left:auto;display:flex;gap:7px}
-.tab,.secondary{
-  background:transparent;color:var(--muted);
-  border:1px solid var(--border);border-radius:9px;padding:9px 13px
-}
-.tab.active{
-  color:var(--accent);border-color:#70e0b177;background:#70e0b111
-}
-.hero{text-align:center;padding:65px 0 35px}
-.eyebrow{
-  color:var(--accent);font-size:11px;letter-spacing:2px;
-  text-transform:uppercase;font-weight:700
-}
-h1{font-size:clamp(34px,6vw,55px);line-height:1.08;letter-spacing:-2px;margin:17px 0 13px}
-h1 span{color:var(--accent)}
+.tab,.secondary,.filter{background:var(--panel);color:var(--muted);border:1px solid var(--border);border-radius:9px;padding:9px 12px}
+.tab.active{color:var(--accent);border-color:#70e0b177;background:#70e0b111}
+.hero{text-align:center;padding:60px 0 32px}
+.eyebrow{color:var(--accent);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700}
+h1{font-size:clamp(34px,6vw,55px);line-height:1.08;letter-spacing:-2px;margin:16px 0}
 .hero p{color:var(--muted);margin:0}
-.search-form{max-width:760px;margin:28px auto 0;display:flex;gap:9px}
-.searchbox{
-  flex:1;display:flex;align-items:center;background:var(--panel);
-  border:1px solid var(--border);border-radius:13px;padding:0 15px
-}
+.search-form{max-width:760px;margin:27px auto 0;display:flex;gap:9px}
+.searchbox{flex:1;display:flex;align-items:center;background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:0 14px}
 .searchbox:focus-within{border-color:var(--accent)}
-.searchbox input{
-  width:100%;min-width:0;border:0;outline:0;background:none;
-  color:var(--text);padding:17px 10px
-}
-.primary{
-  border:0;border-radius:12px;padding:0 24px;
-  font-weight:700;background:var(--accent);color:#08251a
-}
-.filters{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:14px}
-.filter{
-  background:var(--panel);color:var(--muted);
-  border:1px solid var(--border);padding:9px 12px;border-radius:9px
-}
-.content{padding:15px 0 65px}
-.section-head{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:12px;margin:18px 0
-}
+.searchbox input{width:100%;min-width:0;background:none;border:0;outline:0;color:var(--text);padding:17px 10px}
+.primary{border:0;border-radius:12px;padding:0 23px;font-weight:700;background:var(--accent);color:#08251a}
+.filters{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:13px}
+.filter{padding:9px 11px}
+.content{padding:15px 0 60px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0}
 .section-head h2{font-size:21px;margin:0}
 .count{font-size:12px;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
-.book{
-  min-width:0;background:var(--panel);border:1px solid var(--border);
-  border-radius:14px;padding:12px
-}
-.cover{
-  height:205px;border-radius:9px;
-  background:linear-gradient(145deg,#203e32,#141a18);
-  display:grid;place-items:center;overflow:hidden;margin-bottom:12px;
-  color:var(--accent);font-size:38px
-}
+.book{min-width:0;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px}
+.cover{height:205px;border-radius:9px;background:linear-gradient(145deg,#203e32,#141a18);display:grid;place-items:center;overflow:hidden;margin-bottom:12px;color:var(--accent);font-size:38px}
 .cover img{width:100%;height:100%;object-fit:cover}
 .book h3{font-size:14px;line-height:1.4;margin:0 0 6px;min-height:39px}
-.author{
-  color:var(--muted);font-size:12px;overflow:hidden;
-  text-overflow:ellipsis;white-space:nowrap
-}
-.meta{font-size:11px;color:var(--muted);margin:11px 0}
+.author{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:11px;color:var(--muted);margin:11px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .badge{border:1px solid var(--border);border-radius:5px;padding:3px 6px}
+.age{color:#ffd1d1;background:#6e242433;border:1px solid #d66a6a88;border-radius:5px;padding:4px 7px;font-size:11px;font-weight:800}
+.age-unknown{color:var(--yellow);border:1px solid #e9c87955;border-radius:5px;padding:4px 7px;font-size:10px}
 .actions{display:flex;gap:7px}
-.open-link{
-  flex:1;text-align:center;text-decoration:none;color:var(--accent);
-  background:#70e0b111;border:1px solid #70e0b155;
-  border-radius:8px;padding:9px;font-size:12px;font-weight:600
-}
-.save{
-  width:39px;background:none;border:1px solid var(--border);
-  border-radius:8px;color:var(--muted);font-size:18px
-}
+.open-link{flex:1;text-align:center;text-decoration:none;color:var(--accent);background:#70e0b111;border:1px solid #70e0b155;border-radius:8px;padding:9px;font-size:12px;font-weight:600}
+.open-link.disabled{color:var(--muted);border-color:var(--border);background:transparent}
+.save{width:39px;background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:18px}
 .save.saved{color:var(--accent)}
-.empty{
-  grid-column:1/-1;text-align:center;padding:45px 15px;
-  border:1px dashed var(--border);border-radius:14px;color:var(--muted)
-}
+.empty{grid-column:1/-1;text-align:center;padding:42px 15px;border:1px dashed var(--border);border-radius:14px;color:var(--muted)}
 .empty b{display:block;color:var(--text);margin-bottom:8px}
-.catalog{
-  margin-top:22px;padding:17px;background:var(--panel);
-  border:1px solid var(--border);border-radius:13px;
-  display:flex;flex-wrap:wrap;gap:9px
-}
+.catalog{margin-top:22px;padding:17px;background:var(--panel);border:1px solid var(--border);border-radius:13px;display:flex;flex-wrap:wrap;gap:9px}
 .catalog strong{width:100%;font-size:13px;color:var(--muted)}
-.catalog a{
-  color:var(--accent);text-decoration:none;border:1px solid #70e0b144;
-  border-radius:8px;padding:9px 11px;font-size:12px
-}
+.catalog a{color:var(--accent);text-decoration:none;border:1px solid #70e0b144;border-radius:8px;padding:9px 11px;font-size:12px}
 .hidden{display:none!important}
-.skeleton{
-  height:340px;border-radius:14px;
-  background:linear-gradient(90deg,#121619,#252d30,#121619);
-  background-size:200%;animation:shine 1.3s infinite
-}
+.skeleton{height:340px;border-radius:14px;background:linear-gradient(90deg,#121719,#252f32,#121719);background-size:200%;animation:shine 1.3s infinite}
 @keyframes shine{to{background-position:-200%}}
 .list{display:grid;gap:10px}
-.history-row{
-  padding:13px;background:var(--panel);border:1px solid var(--border);
-  border-radius:10px;display:flex;justify-content:space-between;gap:10px
-}
-footer{
-  border-top:1px solid var(--border);padding:25px 0;
-  color:var(--muted);font-size:12px;text-align:center
-}
-.toast{
-  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
-  background:var(--panel2);border:1px solid var(--border);
-  border-radius:10px;padding:12px 16px;z-index:20;max-width:90%
-}
+.history-row{padding:13px;background:var(--panel);border:1px solid var(--border);border-radius:10px;display:flex;justify-content:space-between;gap:10px}
+footer{border-top:1px solid var(--border);padding:25px 0;color:var(--muted);font-size:12px;text-align:center}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;z-index:20;max-width:90%}
+.notice{font-size:11px;color:var(--muted);line-height:1.5;margin-top:13px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:650px){
-  .shell{padding:0 13px}.nav{min-height:60px;gap:8px}
-  .brand{font-size:17px}.tabs{gap:4px}
-  .tab{padding:8px;font-size:11px}
-  .hero{padding:43px 0 23px}h1{letter-spacing:-1px}
-  .hero p{font-size:13px}.search-form{gap:7px}
-  .primary{padding:0 15px}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .cover{height:170px}.book{padding:9px}
-  .book h3{font-size:13px}.section-head h2{font-size:18px}
-}
-@media(max-width:370px){
-  .cover{height:145px}.tab{padding:7px 6px}
-}
+@media(max-width:650px){.shell{padding:0 13px}.nav{min-height:60px;gap:8px}.brand{font-size:17px}.tabs{gap:4px}.tab{padding:8px 7px;font-size:11px}.hero{padding:42px 0 23px}h1{letter-spacing:-1px}.hero p{font-size:13px}.search-form{gap:7px}.primary{padding:0 15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cover{height:170px}.book{padding:9px}.book h3{font-size:13px}.section-head h2{font-size:18px}}
+@media(max-width:370px){.cover{height:145px}.tab{padding:7px 5px}}
 </style>
 </head>
 <body>
-
 <header>
-  <div class="shell nav">
-    <a class="brand" href="#" id="brandLink">▤ Book<span>Finder</span></a>
-    <nav class="tabs">
-      <button class="tab active" data-page="search">Поиск</button>
-      <button class="tab" data-page="history">История</button>
-      <button class="tab" data-page="favorites">Мои книги</button>
-    </nav>
-  </div>
+ <div class="shell nav">
+  <a class="brand" href="#" id="brand">▤ Book<span>Finder</span></a>
+  <nav class="tabs">
+   <button class="tab active" data-page="search">Поиск</button>
+   <button class="tab" data-page="history">История</button>
+   <button class="tab" data-page="favorites">Мои книги</button>
+  </nav>
+ </div>
 </header>
 
 <main class="shell">
 <section id="searchPage">
-  <div class="hero">
-    <div class="eyebrow">Твоя следующая история начинается здесь</div>
-    <h1>Найди книгу.<br><span>Открой новый мир.</span></h1>
-    <p>Поиск книг, электронных изданий и аудиокниг.</p>
-
-    <form class="search-form" id="searchForm">
-      <div class="searchbox">
-        <span>⌕</span>
-        <input id="query" autocomplete="off" placeholder="Название, автор или ISBN" aria-label="Поиск книг">
-      </div>
-      <button class="primary" type="submit">Найти</button>
-    </form>
-
-    <div class="filters">
-      <select class="filter" id="lang">
-        <option value="">Любой язык</option>
-        <option value="ru">Русский</option>
-        <option value="en">English</option>
-      </select>
-      <select class="filter" id="source">
-        <option value="">Все источники</option>
-        <option>Open Library</option>
-        <option>Google Books</option>
-        <option>Gutendex</option>
-        <option>Internet Archive</option>
-        <option>Library of Congress</option>
-        <option>Crossref</option>
-        <option>Проверенная ссылка</option>
-      </select>
-      <select class="filter" id="download">
-        <option value="">Любая доступность</option>
-        <option value="yes">Есть бесплатный файл</option>
-      </select>
-    </div>
+ <div class="hero">
+  <div class="eyebrow">Твоя следующая история начинается здесь</div>
+  <h1>Найди книгу.<br><span>Открой новый мир.</span></h1>
+  <p>Поиск книг, электронных изданий и аудиокниг.</p>
+  <form class="search-form" id="searchForm">
+   <div class="searchbox"><span>⌕</span><input id="query" autocomplete="off" placeholder="Название, автор или ISBN" aria-label="Поиск книг"></div>
+   <button class="primary" type="submit">Найти</button>
+  </form>
+  <div class="filters">
+   <select class="filter" id="lang">
+    <option value="">Любой язык</option><option value="ru">Русский</option><option value="en">English</option>
+   </select>
+   <select class="filter" id="source">
+    <option value="">Все источники</option>
+    <option>Open Library</option><option>Google Books</option><option>Gutendex</option>
+    <option>Internet Archive</option><option>Library of Congress</option><option>Crossref</option>
+    <option>Проверенная ссылка</option>
+   </select>
+   <select class="filter" id="download">
+    <option value="">Любая доступность</option><option value="yes">Есть бесплатный файл</option>
+   </select>
   </div>
-
-  <div class="content">
-    <div class="section-head">
-      <h2 id="resultTitle">Поиск книг</h2>
-      <div style="display:flex;align-items:center;gap:9px">
-        <span class="count" id="count">6 каталогов</span>
-        <button class="secondary hidden" id="retry" type="button">↻ Повторить</button>
-      </div>
-    </div>
-    <div class="grid" id="results">
-      <div class="empty">
-        <b>Добро пожаловать в BookFinder</b>
-        Введи название книги или имя автора.
-      </div>
-    </div>
-    <div class="catalog" id="catalogLinks">
-      <strong>Российские книжные сервисы</strong>
-      После поиска здесь появятся дополнительные ссылки.
-    </div>
+  <div class="notice">Результаты показывают библиографическую информацию. Возрастные ограничения и доступность материалов определяются правообладателями и книжными сервисами.</div>
+ </div>
+ <div class="content">
+  <div class="section-head">
+   <h2 id="resultTitle">Поиск книг</h2>
+   <div style="display:flex;align-items:center;gap:9px"><span class="count" id="count">6 каталогов</span><button class="secondary hidden" id="retry" type="button">↻ Повторить</button></div>
   </div>
+  <div class="grid" id="results"><div class="empty"><b>Добро пожаловать в BookFinder</b>Введи название книги или имя автора.</div></div>
+  <div class="catalog" id="catalogLinks"><strong>Российские книжные сервисы</strong>После поиска здесь появятся дополнительные ссылки.</div>
+ </div>
 </section>
 
 <section id="historyPage" class="hidden content">
-  <div class="section-head">
-    <h2>История просмотров</h2>
-    <button class="secondary" id="clearHistory" type="button">Очистить</button>
-  </div>
-  <div id="historyList" class="list"></div>
+ <div class="section-head"><h2>История просмотров</h2><button class="secondary" id="clearHistory">Очистить</button></div>
+ <div id="historyList" class="list"></div>
 </section>
 
 <section id="favoritesPage" class="hidden content">
-  <div class="section-head"><h2>Моя библиотека</h2></div>
-  <div id="favoritesGrid" class="grid"></div>
+ <div class="section-head"><h2>Моя библиотека</h2></div>
+ <div id="favoritesGrid" class="grid"></div>
 </section>
 </main>
-
-<footer class="shell">
-  © 2026 BookFinder · Книги ближе, чем кажутся.
-  <br><br>Сайт не хранит и не распространяет файлы книг.
-</footer>
+<footer class="shell">© 2026 BookFinder · Книги ближе, чем кажутся.<br><br>Сайт не хранит и не распространяет файлы книг.</footer>
 <div id="toast" class="toast hidden"></div>
 
 <script>
 'use strict';
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const STORE={fav:'bf_favorites_v3',hist:'bf_history_v3'};
+function readStore(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+let favorites=readStore(STORE.fav,[]),history=readStore(STORE.hist,[]);
+let currentBooks=[],lastQuery='',searchId=0;
 
-const $ = selector => document.querySelector(selector);
-const $$ = selector => [...document.querySelectorAll(selector)];
+function saveStore(){try{localStorage.setItem(STORE.fav,JSON.stringify(favorites));localStorage.setItem(STORE.hist,JSON.stringify(history))}catch(e){console.warn('Storage unavailable',e)}}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function safeUrl(v){try{const u=new URL(v);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}}
+function norm(v){return String(v||'').toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ')}
+function toast(s){const e=$('#toast');e.textContent=s;e.classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.classList.add('hidden'),2600)}
 
-function readStorage(key, fallback) {
-  try {
-    const value = JSON.parse(localStorage.getItem(key));
-    return value ?? fallback;
-  } catch {
-    return fallback;
+/* Альтернативные варианты названий и написания имён.
+   Словарь расширяется по мере проверки реальных поисковых ошибок. */
+const ALIASES=[
+ {names:['четвертое крыло','четвёртое крыло','fourth wing'],kind:'title',age:'18+'},
+ {names:['ребека яррос','ребекка яррос','ребекка ярросс','rebecca yarros'],kind:'author'},
+ {names:['кристальный пик'],kind:'title'},
+ {names:['анастасия гор'],kind:'author'}
+];
+
+function aliasGroups(query){
+ const q=norm(query),found=[];
+ for(const a of ALIASES){
+  if(a.names.some(n=>q.includes(norm(n))||norm(n).includes(q))){
+   found.push(a);
   }
+ }
+ return found;
 }
-
-let favorites = readStorage('bf_favorites_v2', []);
-let history = readStorage('bf_history_v2', []);
-let currentBooks = [];
-let lastQuery = '';
-let searchId = 0;
-
-function persist() {
-  localStorage.setItem('bf_favorites_v2', JSON.stringify(favorites));
-  localStorage.setItem('bf_history_v2', JSON.stringify(history));
-}
-
-function esc(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-  })[char]);
-}
-
-function safeUrl(value) {
-  try {
-    const url = new URL(value);
-    return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
-  } catch {
-    return '';
+function queryVariants(query){
+ const q=norm(query),variants=new Set([query.trim()]);
+ const groups=aliasGroups(query);
+ for(const g of groups) for(const n of g.names) variants.add(n);
+ const title=groups.find(g=>g.kind==='title');
+ const author=groups.find(g=>g.kind==='author');
+ if(title&&author){
+  for(const t of title.names) for(const a of author.names){
+   variants.add(t+' '+a);
   }
+ }
+ // Транслитерация кириллического запроса как дополнительный вариант.
+ const map={
+  а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',
+  к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',
+  х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'
+ };
+ const translit=q.split('').map(c=>map[c]??c).join('');
+ if(translit!==q)variants.add(translit);
+ return [...variants].filter(Boolean).slice(0,6);
+}
+function bookAge(book,query){
+ if(book.ageRating==='18+'||book.age==='18+')return '18+';
+ const groups=aliasGroups(query);
+ if(groups.some(g=>g.age==='18+')&&norm(book.title).includes('fourth wing'))return '18+';
+ return '';
+}
+function makeBook(b){return {
+ id:String(b.id||b.title||Math.random()),title:b.title||'Без названия',
+ author:b.author||'Автор не указан',year:b.year||'',cover:safeUrl(b.cover),
+ source:b.source||'Каталог',read:safeUrl(b.read),download:safeUrl(b.download),
+ language:String(b.language||'').toLowerCase(),age:b.age||''
+}}
+function relevance(book,query){
+ const q=norm(query),title=norm(book.title),author=norm(book.author);
+ if(!q||!title)return 0;
+ const groups=aliasGroups(query);
+ const titleGroup=groups.find(g=>g.kind==='title');
+ const authorGroup=groups.find(g=>g.kind==='author');
+ if(titleGroup&&titleGroup.names.some(n=>norm(n)===title))return 100;
+ if(authorGroup&&authorGroup.names.some(n=>norm(n)===author))return 95;
+ if(title===q)return 100;
+ if(title.includes(q))return 96;
+
+ const qTokens=q.split(' ').filter(Boolean);
+ const tTokens=title.split(' '),aTokens=author.split(' ');
+ const titleHits=qTokens.filter(x=>tTokens.some(y=>y===x||y.includes(x)||x.includes(y))).length;
+ const authorHits=qTokens.filter(x=>aTokens.some(y=>y===x||y.includes(x)||x.includes(y))).length;
+ const titleRatio=titleHits/qTokens.length,authorRatio=authorHits/qTokens.length;
+ if(titleGroup&&titleGroup.names.some(n=>norm(n)===title))return 100;
+ if(titleRatio===1)return 90;
+ if(titleRatio>=.66)return 76;
+ if(titleHits&&authorHits)return 78;
+ if(authorRatio===1)return 68;
+ return Math.max(titleRatio*58,authorRatio*48);
+}
+function languageMatches(b,selected){
+ if(!selected||!b.language)return true;
+ const l=b.language.toLowerCase();
+ if(selected==='ru')return ['ru','rus','russian'].some(x=>l===x||l.startsWith(x+'-'));
+ if(selected==='en')return ['en','eng','english'].some(x=>l===x||l.startsWith(x+'-'));
+ return l===selected;
+}
+function mergeBooks(items,query){
+ const map=new Map();
+ for(const raw of items){
+  const b=makeBook(raw);
+  const key=norm(b.title)+'|'+norm(b.author);
+  const old=map.get(key);
+  if(!old||(!old.cover&&b.cover)||(!old.read&&b.read))map.set(key,{...old,...b,cover:b.cover||old?.cover,read:b.read||old?.read});
+ }
+ let out=[...map.values()].filter(b=>relevance(b,query)>=54);
+ const lang=$('#lang').value,source=$('#source').value,dl=$('#download').value;
+ out=out.filter(b=>languageMatches(b,lang)&&(!source||b.source===source)&&(!dl||b.download));
+ return out.sort((a,b)=>relevance(b,query)-relevance(a,query));
 }
 
-function normalize(value) {
-  return String(value || '')
-    .toLowerCase()
-    .replace(/ё/g, 'е')
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim()
-    .replace(/\s+/g, ' ');
+const verified=[
+ {id:'verified:crystal-peak',title:'Кристальный пик',author:'Анастасия Гор',year:'2024',language:'ru',source:'Проверенная ссылка',read:'https://books.yandex.ru/books/ZAuqhbeP'}
+];
+function findVerified(q){return verified.find(b=>aliasGroups(q).some(g=>g.names.some(n=>norm(q).includes(norm(n))))||norm(q)===norm(b.title)||norm(q)===norm(b.author))||null}
+
+function card(b){
+ const saved=favorites.some(x=>x.id===b.id),url=safeUrl(b.read||b.download),restricted=b.age==='18+';
+ const action=restricted?'<span class="open-link disabled">Возрастное ограничение</span>':url?`<a class="open-link" href="${esc(url)}" target="_blank" rel="noopener" onclick="rememberBook('${encodeURIComponent(b.id)}')">↗ Открыть источник</a>`:'<span class="open-link disabled">Ссылка не указана</span>';
+ return `<article class="book">
+  <div class="cover">${b.cover?`<img loading="lazy" src="${esc(b.cover)}" alt="" onerror="this.remove()">`:'▤'}</div>
+  <h3>${esc(b.title)}</h3><div class="author">${esc(b.author)}</div>
+  <div class="meta">${esc(b.year||'Год неизвестен')} · <span class="badge">${esc(b.source)}</span>
+   ${restricted?'<span class="age">18+</span>':b.age===''?'<span class="age-unknown">Рейтинг не указан</span>':''}
+  </div>
+  <div class="actions">${action}
+   <button class="save ${saved?'saved':''}" type="button" aria-label="Избранное" onclick="toggleFavorite('${encodeURIComponent(b.id)}')">${saved?'♥':'♡'}</button>
+  </div></article>`;
+}
+function renderBooks(list,target){target.innerHTML=list.length?list.map(card).join(''):'<div class="empty"><b>Подходящих книг не найдено</b>Попробуй изменить запрос или проверить дополнительные каталоги.</div>'}
+
+function renderCatalog(q){
+ const providers=[['Яндекс Книги','books.yandex.ru'],['Литрес','litres.ru'],['МТС Строки','stroki.mts.ru'],['MyBook','mybook.ru']];
+ $('#catalogLinks').innerHTML='<strong>Дополнительный поиск по российским книжным сервисам</strong>'+providers.map(([name,domain])=>{
+  const url='https://yandex.ru/search/?text='+encodeURIComponent('site:'+domain+' '+q);
+  return `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)} ↗</a>`;
+ }).join('');
+}
+async function getJson(url){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+ try{const r=await fetch(url,{signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}
+ finally{clearTimeout(timer)}
+}
+async function searchOpenLibrary(q){
+ const d=await getJson('https://openlibrary.org/search.json?q='+encodeURIComponent(q)+'&limit=30');
+ return(d.docs||[]).map(x=>({id:'ol:'+x.key,title:x.title,author:(x.author_name||[]).slice(0,3).join(', '),year:x.first_publish_year,cover:x.cover_i?'https://covers.openlibrary.org/b/id/'+x.cover_i+'-M.jpg':'',source:'Open Library',read:'https://openlibrary.org'+x.key,download:x.ia?.[0]?'https://archive.org/details/'+x.ia[0]:'',language:x.language?.[0]||''}));
+}
+async function searchGoogle(q){
+ const d=await getJson('https://www.googleapis.com/books/v1/volumes?q='+encodeURIComponent(q)+'&maxResults=25');
+ return(d.items||[]).map(x=>{const i=x.volumeInfo||{},a=x.accessInfo||{};return{
+  id:'gb:'+x.id,title:i.title,author:(i.authors||[]).join(', '),year:(i.publishedDate||'').slice(0,4),
+  cover:i.imageLinks?.thumbnail?.replace('http:','https:'),source:'Google Books',
+  read:i.previewLink||i.infoLink,download:a.epub?.isAvailable?a.epub.downloadLink:a.pdf?.isAvailable?a.pdf.downloadLink:'',
+  language:i.language||'',ageRating:i.maturityRating==='MATURE'?'18+':''
+ }});
+}
+async function searchGutendex(q){
+ const d=await getJson('https://gutendex.com/books/?search='+encodeURIComponent(q));
+ return(d.results||[]).map(x=>({id:'pg:'+x.id,title:x.title,author:(x.authors||[]).map(a=>a.name).join(', '),cover:x.formats?.['image/jpeg'],source:'Gutendex',read:'https://www.gutenberg.org/ebooks/'+x.id,download:x.formats?.['application/epub+zip']||x.formats?.['text/plain; charset=utf-8']||'',language:x.languages?.[0]||''}));
+}
+async function searchArchive(q){
+ const d=await getJson('https://archive.org/advancedsearch.php?q='+encodeURIComponent('title:"'+q+'" OR creator:"'+q+'"')+'&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=year&rows=25&page=1&output=json');
+ return(d.response?.docs||[]).map(x=>({id:'ia:'+x.identifier,title:x.title,author:Array.isArray(x.creator)?x.creator.join(', '):x.creator||'',year:x.year,cover:'https://archive.org/services/img/'+x.identifier,source:'Internet Archive',read:'https://archive.org/details/'+x.identifier}));
+}
+async function searchLOC(q){
+ const d=await getJson('https://www.loc.gov/books/?q='+encodeURIComponent(q)+'&fo=json&c=20');
+ return(d.results||[]).map(x=>({id:'loc:'+x.id,title:x.title||'',author:(x.contributors||[]).join(', '),year:(x.date||'').match(/\d{4}/)?.[0]||'',cover:x.image_url?.[0]||'',source:'Library of Congress',read:x.url||x.id}));
+}
+async function searchCrossref(q){
+ const d=await getJson('https://api.crossref.org/works?query.bibliographic='+encodeURIComponent(q)+'&rows=20');
+ return(d.message?.items||[]).filter(x=>['book','monograph','book-chapter'].includes(x.type)).map(x=>({id:'cr:'+x.DOI,title:x.title?.[0]||'',author:(x.author||[]).map(a=>[a.given,a.family].filter(Boolean).join(' ')).join(', '),year:x.published?.['date-parts']?.[0]?.[0]||'',source:'Crossref',read:x.URL||(x.DOI?'https://doi.org/'+x.DOI:'')}));
 }
 
-function toast(message) {
-  const element = $('#toast');
-  element.textContent = message;
-  element.classList.remove('hidden');
-  clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => element.classList.add('hidden'), 2800);
+async function performSearch(query){
+ query=query.trim();if(!query){toast('Введи название или автора');return}
+ const id=++searchId;lastQuery=query;
+ $('#query').value=query;$('#resultTitle').textContent='Результаты: «'+query+'»';
+ $('#count').textContent='Подключаем каталоги…';
+ $('#results').innerHTML=Array(8).fill('<div class="skeleton"></div>').join('');
+ $('#retry').classList.remove('hidden');renderCatalog(query);showPage('search');
+ let rows=[],completed=0,failed=0;
+ const known=findVerified(query);if(known)rows.push(known);
+
+ const funcs=[searchOpenLibrary,searchGoogle,searchGutendex,searchArchive,searchLOC,searchCrossref];
+ const names=['Open Library','Google Books','Gutendex','Internet Archive','Library of Congress','Crossref'];
+ const variants=queryVariants(query);
+ const tasks=[];
+ // Запускаем исходный запрос и максимум два наиболее полезных варианта.
+ const selected=variants.slice(0,3);
+ for(let i=0;i<funcs.length;i++){
+  for(const variant of selected)tasks.push({name:names[i],fn:funcs[i],q:variant});
+ }
+ const total=tasks.length;
+ function update(){
+  if(id!==searchId)return;
+  currentBooks=mergeBooks(rows,query);
+  // Известная запись добавляется отдельно, чтобы фильтры и дедупликация её не теряли.
+  if(known&&!currentBooks.some(x=>x.id===known.id)&&(!$('#source').value||$('#source').value===known.source)&&languageMatches(known,$('#lang').value)&&(!$('#download').value))currentBooks.unshift(makeBook(known));
+  currentBooks=currentBooks.map(b=>({...b,age:b.age||bookAge(b,query)}));
+  renderBooks(currentBooks,$('#results'));
+  $('#count').textContent='Найдено: '+currentBooks.length+' · запросов: '+completed+'/'+total;
+ }
+ update();
+ await Promise.all(tasks.map(async task=>{
+  try{const data=await task.fn(task.q);if(id===searchId)rows.push(...data)}
+  catch(e){failed++;console.warn(task.name,task.q,e)}
+  finally{if(id===searchId){completed++;update()}}
+ }));
+ if(id!==searchId)return;
+ update();
+ $('#count').textContent=currentBooks.length+' результатов · завершено '+completed+'/'+total+(failed?' · ошибок '+failed:'');
+ if(!currentBooks.length)toast('Совпадений не найдено. Попробуй другое написание.');
 }
 
-function normalizeBook(book) {
-  return {
-    id: String(book.id || book.title || Math.random()),
-    title: book.title || 'Без названия',
-    author: book.author || 'Автор не указан',
-    year: book.year || '',
-    cover: safeUrl(book.cover),
-    source: book.source || 'Каталог',
-    read: safeUrl(book.read),
-    download: safeUrl(book.download),
-    language: String(book.language || '').toLowerCase()
-  };
+function toggleFavorite(encoded){
+ const id=decodeURIComponent(encoded),b=currentBooks.find(x=>x.id===id);if(!b)return;
+ const i=favorites.findIndex(x=>x.id===id);
+ if(i>=0)favorites.splice(i,1);else favorites.unshift(b);
+ saveStore();renderBooks(currentBooks,$('#results'));renderBooks(favorites,$('#favoritesGrid'));
+ toast(i>=0?'Убрано из библиотеки':'Добавлено в библиотеку');
 }
-
-/* Проверенные страницы конкретной книги.
-   Это ручная проверенная запись, а не результат API. */
-const verifiedBooks = [{
-  id: 'verified:crystal-peak',
-  title: 'Кристальный пик',
-  author: 'Анастасия Гор',
-  year: '2024',
-  language: 'ru',
-  source: 'Проверенная ссылка',
-  read: 'https://books.yandex.ru/books/ZAuqhbeP',
-  links: [
-    {
-      name: 'Яндекс Книги',
-      url: 'https://books.yandex.ru/books/ZAuqhbeP'
-    },
-    {
-      name: 'МТС Строки',
-      url: 'https://stroki.mts.ru/audiobook/kristalniy-pik-240656'
-    },
-    {
-      name: 'Литрес',
-      url: 'https://www.litres.ru/book/anastasiya-gor/kristalnyy-pik-70631242/'
-    },
-    {
-      name: 'MyBook',
-      url: 'https://mybook.ru/author/anastasiya-gor/kristalnyj-pik-2/'
-    }
-  ]
-}];
-
-function findVerifiedMatch(query) {
-  const q = normalize(query);
-  const book = verifiedBooks[0];
-  const title = normalize(book.title);
-  const author = normalize(book.author);
-
-  if (
-    q === title ||
-    q === author ||
-    q === title + ' ' + author ||
-    q === author + ' ' + title ||
-    (q.includes(title) && q.includes(author))
-  ) {
-    return {...book};
-  }
-
-  return null;
+function rememberBook(encoded){
+ const id=decodeURIComponent(encoded),b=currentBooks.find(x=>x.id===id);if(!b)return;
+ history.unshift({...b,visited:new Date().toISOString()});
+ history=history.filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i).slice(0,100);
+ saveStore();renderHistory();
 }
-
-function relevance(book, query) {
-  const q = normalize(query);
-  const title = normalize(book.title);
-  const author = normalize(book.author);
-  const tokens = q.split(' ').filter(Boolean);
-
-  if (!tokens.length || !title) return 0;
-  if (title === q) return 100;
-  if (title.includes(q)) return 96;
-
-  const titleHits = tokens.filter(token => title.includes(token)).length;
-  const authorHits = tokens.filter(token => author.includes(token)).length;
-
-  const titleRatio = titleHits / tokens.length;
-  const authorRatio = authorHits / tokens.length;
-
-  if (titleRatio === 1) return 88;
-  if (titleRatio >= 0.75) return 70 + titleRatio * 10;
-
-  if (titleHits > 0 && authorHits > 0) return 70;
-  if (authorRatio === 1) return 65;
-
-  return Math.max(titleRatio * 55, authorRatio * 45);
+function renderHistory(){
+ $('#historyList').innerHTML=history.length?history.map(b=>`<div class="history-row"><span><b>${esc(b.title)}</b><br><small>${esc(b.author)} · ${esc(b.source)}</small></span>${b.age==='18+'?'':safeUrl(b.read)?`<a class="secondary" href="${esc(b.read)}" target="_blank" rel="noopener">Открыть ↗</a>`:''}</div>`).join(''):'<div class="empty"><b>История пуста</b>Открытые книги появятся здесь.</div>';
 }
-
-function languageMatches(book, selected) {
-  if (!selected) return true;
-
-  const language = String(book.language || '').toLowerCase();
-
-  // У многих каталогов язык отсутствует. Не скрываем такие записи автоматически.
-  if (!language) return true;
-
-  if (selected === 'ru') {
-    return ['ru', 'rus', 'russian'].some(value =>
-      language === value || language.startsWith(value + '-')
-    );
-  }
-
-  if (selected === 'en') {
-    return ['en', 'eng', 'english'].some(value =>
-      language === value || language.startsWith(value + '-')
-    );
-  }
-
-  return language === selected;
+function showPage(page){
+ ['search','history','favorites'].forEach(n=>$('#'+n+'Page').classList.toggle('hidden',n!==page));
+ $$('.tab').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ if(page==='history')renderHistory();if(page==='favorites')renderBooks(favorites,$('#favoritesGrid'));
+ window.scrollTo({top:0,behavior:'smooth'});
 }
-
-function mergeBooks(items, query) {
-  const seen = new Set();
-
-  let result = items.map(normalizeBook).filter(book => {
-    const key = normalize(book.title) + '|' + normalize(book.author);
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return relevance(book, query) >= 60;
-  });
-
-  const language = $('#lang').value;
-  const source = $('#source').value;
-  const downloadable = $('#download').value;
-
-  result = result.filter(book =>
-    languageMatches(book, language) &&
-    (!source || book.source === source) &&
-    (!downloadable || Boolean(book.download))
-  );
-
-  return result.sort((a, b) =>
-    relevance(b, query) - relevance(a, query)
-  );
-}
-
-function bookCard(book) {
-  const saved = favorites.some(item => item.id === book.id);
-  const url = safeUrl(book.read || book.download);
-
-  return `
-    <article class="book">
-      <div class="cover">
-        ${book.cover
-          ? `<img loading="lazy" src="${esc(book.cover)}" alt=""
-                 onerror="this.style.display='none'">`
-          : '▤'}
-      </div>
-      <h3>${esc(book.title)}</h3>
-      <div class="author">${esc(book.author)}</div>
-      <div class="meta">
-        ${esc(book.year || 'Год неизвестен')}
-        · <span class="badge">${esc(book.source)}</span>
-      </div>
-      <div class="actions">
-        ${url
-          ? `<a class="open-link" href="${esc(url)}"
-               target="_blank" rel="noopener"
-               onclick="rememberBook('${encodeURIComponent(book.id)}')">
-               ↗ Открыть источник
-             </a>`
-          : '<span class="open-link">Ссылка недоступна</span>'}
-        <button class="save ${saved ? 'saved' : ''}"
-          type="button"
-          aria-label="Добавить в избранное"
-          onclick="toggleFavorite('${encodeURIComponent(book.id)}')">
-          ${saved ? '♥' : '♡'}
-        </button>
-      </div>
-    </article>`;
-}
-
-function renderBooks(books, target) {
-  target.innerHTML = books.length
-    ? books.map(bookCard).join('')
-    : `<div class="empty">
-         <b>Подходящих книг не найдено</b>
-         Попробуй изменить запрос или проверить дополнительные сервисы.
-       </div>`;
-}
-
-function renderCatalogLinks(query) {
-  const verified = findVerifiedMatch(query);
-
-  if (verified) {
-    $('#catalogLinks').innerHTML =
-      '<strong>Проверенные страницы этой книги</strong>' +
-      verified.links.map(link =>
-        `<a href="${esc(link.url)}" target="_blank" rel="noopener">
-          ${esc(link.name)} ↗
-        </a>`
-      ).join('');
-    return;
-  }
-
-  const providers = [
-    ['Яндекс Книги', 'books.yandex.ru'],
-    ['Литрес', 'litres.ru'],
-    ['МТС Строки', 'stroki.mts.ru'],
-    ['MyBook', 'mybook.ru']
-  ];
-
-  $('#catalogLinks').innerHTML =
-    '<strong>Дополнительный поиск по российским книжным сервисам</strong>' +
-    providers.map(([name, domain]) => {
-      const url = 'https://yandex.ru/search/?text=' +
-        encodeURIComponent('site:' + domain + ' ' + query);
-
-      return `<a href="${esc(url)}" target="_blank" rel="noopener">
-        ${esc(name)} ↗
-      </a>`;
-    }).join('');
-}
-
-async function getJson(url) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
-
-  try {
-    const response = await fetch(url, {
-      signal: controller.signal
-    });
-
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    return await response.json();
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function searchOpenLibrary(query) {
-  const data = await getJson(
-    'https://openlibrary.org/search.json?q=' +
-    encodeURIComponent(query) + '&limit=30'
-  );
-
-  return (data.docs || []).map(book => ({
-    id: 'ol:' + book.key,
-    title: book.title,
-    author: (book.author_name || []).slice(0, 2).join(', '),
-    year: book.first_publish_year,
-    cover: book.cover_i
-      ? 'https://covers.openlibrary.org/b/id/' + book.cover_i + '-M.jpg'
-      : '',
-    source: 'Open Library',
-    read: 'https://openlibrary.org' + book.key,
-    download: book.ia?.[0]
-      ? 'https://archive.org/details/' + book.ia[0]
-      : '',
-    language: book.language?.[0] || ''
-  }));
-}
-
-async function searchGoogleBooks(query) {
-  const data = await getJson(
-    'https://www.googleapis.com/books/v1/volumes?q=' +
-    encodeURIComponent(query) + '&maxResults=20'
-  );
-
-  return (data.items || []).map(item => {
-    const info = item.volumeInfo || {};
-    const access = item.accessInfo || {};
-
-    return {
-      id: 'gb:' + item.id,
-      title: info.title,
-      author: (info.authors || []).join(', '),
-      year: (info.publishedDate || '').slice(0, 4),
-      cover: info.imageLinks?.thumbnail?.replace('http:', 'https:'),
-      source: 'Google Books',
-      read: info.previewLink || info.infoLink,
-      download: access.epub?.isAvailable
-        ? access.epub.downloadLink
-        : access.pdf?.isAvailable ? access.pdf.downloadLink : '',
-      language: info.language || ''
-    };
-  });
-}
-
-async function searchGutendex(query) {
-  const data = await getJson(
-    'https://gutendex.com/books/?search=' + encodeURIComponent(query)
-  );
-
-  return (data.results || []).map(book => ({
-    id: 'pg:' + book.id,
-    title: book.title,
-    author: (book.authors || []).map(author => author.name).join(', '),
-    cover: book.formats?.['image/jpeg'],
-    source: 'Gutendex',
-    read: 'https://www.gutenberg.org/ebooks/' + book.id,
-    download: book.formats?.['application/epub+zip'] ||
-      book.formats?.['text/plain; charset=utf-8'] || '',
-    language: book.languages?.[0] || ''
-  }));
-}
-
-async function searchInternetArchive(query) {
-  const data = await getJson(
-    'https://archive.org/advancedsearch.php?q=' +
-    encodeURIComponent('title:' + query + ' OR creator:' + query) +
-    '&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=year' +
-    '&rows=20&page=1&output=json'
-  );
-
-  return (data.response?.docs || []).map(book => ({
-    id: 'ia:' + book.identifier,
-    title: book.title,
-    author: Array.isArray(book.creator)
-      ? book.creator.join(', ')
-      : book.creator || '',
-    year: book.year,
-    cover: 'https://archive.org/services/img/' + book.identifier,
-    source: 'Internet Archive',
-    read: 'https://archive.org/details/' + book.identifier
-  }));
-}
-
-async function searchLibraryCongress(query) {
-  const data = await getJson(
-    'https://www.loc.gov/books/?q=' +
-    encodeURIComponent(query) + '&fo=json&c=20'
-  );
-
-  return (data.results || []).map(book => ({
-    id: 'loc:' + book.id,
-    title: book.title || '',
-    author: (book.contributors || []).join(', '),
-    year: (book.date || '').match(/\d{4}/)?.[0] || '',
-    cover: book.image_url?.[0] || '',
-    source: 'Library of Congress',
-    read: book.url || book.id
-  }));
-}
-
-async function searchCrossref(query) {
-  const data = await getJson(
-    'https://api.crossref.org/works?query.title=' +
-    encodeURIComponent(query) + '&rows=15'
-  );
-
-  return (data.message?.items || [])
-    .filter(book =>
-      ['book', 'monograph', 'book-chapter'].includes(book.type)
-    )
-    .map(book => ({
-      id: 'cr:' + book.DOI,
-      title: (book.title || [])[0] || '',
-      author: (book.author || []).map(person =>
-        [person.given, person.family].filter(Boolean).join(' ')
-      ).join(', '),
-      year: book.published?.['date-parts']?.[0]?.[0] || '',
-      source: 'Crossref',
-      read: book.URL || (book.DOI ? 'https://doi.org/' + book.DOI : '')
-    }));
-}
-
-async function performSearch(query) {
-  query = query.trim();
-
-  if (!query) {
-    toast('Введи название книги или автора');
-    return;
-  }
-
-  const currentId = ++searchId;
-  lastQuery = query;
-
-  $('#query').value = query;
-  $('#resultTitle').textContent = 'Результаты: «' + query + '»';
-  $('#count').textContent = 'Подключаем каталоги…';
-  $('#results').innerHTML =
-    Array(8).fill('<div class="skeleton"></div>').join('');
-
-  $('#retry').classList.remove('hidden');
-  renderCatalogLinks(query);
-  showPage('search');
-
-  let rows = [];
-  let completed = 0;
-  let failed = [];
-
-  const verified = findVerifiedMatch(query);
-  if (verified) rows.push(verified);
-
-  const sources = [
-    ['Open Library', searchOpenLibrary],
-    ['Google Books', searchGoogleBooks],
-    ['Gutendex', searchGutendex],
-    ['Internet Archive', searchInternetArchive],
-    ['Library of Congress', searchLibraryCongress],
-    ['Crossref', searchCrossref]
-  ];
-
-  function updateResults() {
-    if (currentId !== searchId) return;
-
-    currentBooks = mergeBooks(rows, query);
-    renderBooks(currentBooks, $('#results'));
-
-    $('#count').textContent =
-      'Найдено: ' + currentBooks.length +
-      ' · ответили ' + completed + '/6 каталогов';
-  }
-
-  updateResults();
-
-  await Promise.all(sources.map(async ([name, searchFunction]) => {
-    try {
-      const data = await searchFunction(query);
-      if (currentId !== searchId) return;
-      rows.push(...data);
-    } catch (error) {
-      if (currentId !== searchId) return;
-      failed.push(name);
-      console.warn('Источник недоступен: ' + name, error);
-    } finally {
-      if (currentId === searchId) {
-        completed++;
-        updateResults();
-      }
-    }
-  }));
-
-  if (currentId !== searchId) return;
-
-  currentBooks = mergeBooks(rows, query);
-  renderBooks(currentBooks, $('#results'));
-
-  $('#count').textContent =
-    currentBooks.length + ' результатов · ответили ' +
-    (6 - failed.length) + '/6 каталогов';
-
-  if (!currentBooks.length) {
-    toast(failed.length === 6
-      ? 'Каталоги временно недоступны'
-      : 'Подходящих совпадений не найдено');
-  }
-}
-
-function toggleFavorite(encodedId) {
-  const id = decodeURIComponent(encodedId);
-  const book = currentBooks.find(item => item.id === id);
-  if (!book) return;
-
-  const index = favorites.findIndex(item => item.id === id);
-
-  if (index >= 0) {
-    favorites.splice(index, 1);
-  } else {
-    favorites.unshift(book);
-  }
-
-  persist();
-  renderBooks(currentBooks, $('#results'));
-  renderBooks(favorites, $('#favoritesGrid'));
-
-  toast(index >= 0 ? 'Убрано из библиотеки' : 'Добавлено в библиотеку');
-}
-
-function rememberBook(encodedId) {
-  const id = decodeURIComponent(encodedId);
-  const book = currentBooks.find(item => item.id === id);
-  if (!book) return;
-
-  history.unshift({
-    ...book,
-    visited: new Date().toISOString()
-  });
-
-  history = history
-    .filter((item, index, array) =>
-      array.findIndex(other => other.id === item.id) === index
-    )
-    .slice(0, 100);
-
-  persist();
-  renderHistory();
-}
-
-function renderHistory() {
-  const element = $('#historyList');
-
-  element.innerHTML = history.length
-    ? history.map(book => `
-      <div class="history-row">
-        <span>
-          <b>${esc(book.title)}</b><br>
-          <small>${esc(book.author)} · ${esc(book.source)}</small>
-        </span>
-        ${safeUrl(book.read)
-          ? `<a class="secondary" href="${esc(book.read)}"
-               target="_blank" rel="noopener">Открыть ↗</a>`
-          : ''}
-      </div>
-    `).join('')
-    : `<div class="empty">
-         <b>История пуста</b>
-         Открытые книги появятся здесь.
-       </div>`;
-}
-
-function showPage(page) {
-  ['search', 'history', 'favorites'].forEach(name => {
-    $('#' + name + 'Page').classList.toggle('hidden', name !== page);
-  });
-
-  $$('.tab').forEach(button => {
-    button.classList.toggle('active', button.dataset.page === page);
-  });
-
-  if (page === 'history') renderHistory();
-  if (page === 'favorites') renderBooks(favorites, $('#favoritesGrid'));
-
-  window.scrollTo({top:0, behavior:'smooth'});
-}
-
-$$('.tab').forEach(button => {
-  button.addEventListener('click', () => showPage(button.dataset.page));
-});
-
-$('#brandLink').addEventListener('click', event => {
-  event.preventDefault();
-  showPage('search');
-});
-
-$('#searchForm').addEventListener('submit', event => {
-  event.preventDefault();
-  performSearch($('#query').value);
-});
-
-$('#retry').addEventListener('click', () => {
-  performSearch(lastQuery);
-});
-
-$('#lang').addEventListener('change', () => {
-  if (lastQuery) {
-    currentBooks = mergeBooks(currentBooks, lastQuery);
-    renderBooks(currentBooks, $('#results'));
-  }
-});
-
-$('#source').addEventListener('change', () => {
-  if (lastQuery) {
-    currentBooks = mergeBooks(currentBooks, lastQuery);
-    renderBooks(currentBooks, $('#results'));
-  }
-});
-
-$('#download').addEventListener('change', () => {
-  if (lastQuery) {
-    currentBooks = mergeBooks(currentBooks, lastQuery);
-    renderBooks(currentBooks, $('#results'));
-  }
-});
-
-$('#clearHistory').addEventListener('click', () => {
-  history = [];
-  persist();
-  renderHistory();
-  toast('История очищена');
-});
-
-renderHistory();
-renderBooks(favorites, $('#favoritesGrid'));
+$$('.tab').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+$('#brand').addEventListener('click',e=>{e.preventDefault();showPage('search')});
+$('#searchForm').addEventListener('submit',e=>{e.preventDefault();performSearch($('#query').value)});
+$('#retry').addEventListener('click',()=>performSearch(lastQuery));
+['lang','source','download'].forEach(id=>$('#'+id).addEventListener('change',()=>{
+ if(lastQuery){currentBooks=mergeBooks(currentBooks,lastQuery).map(b=>({...b,age:b.age||bookAge(b,lastQuery)}));renderBooks(currentBooks,$('#results'))}
+}));
+$('#clearHistory').addEventListener('click',()=>{history=[];saveStore();renderHistory();toast('История очищена')});
+renderHistory();renderBooks(favorites,$('#favoritesGrid'));
 </script>
 </body>
 </html>
