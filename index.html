@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0d">
-<title>BookFinder — поиск книг</title>
+<title>BookFinder v5 — расширенный поиск книг</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#090b0d;--panel:#121719;--panel2:#192124;--border:#293438;--text:#f2f5f4;--muted:#94a09c;--accent:#70e0b1;--red:#ff8585;--yellow:#e9c879}
@@ -22,7 +22,7 @@
 <script>
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const STORE={fav:'bf_favorites_v4',hist:'bf_history_v4'};
+const STORE={fav:'bf_favorites_v5',hist:'bf_history_v5'};
 function readStore(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
 let favorites=readStore(STORE.fav,[]),history=readStore(STORE.hist,[]),currentBooks=[],lastQuery='',searchId=0;
 function saveStore(){try{localStorage.setItem(STORE.fav,JSON.stringify(favorites));localStorage.setItem(STORE.hist,JSON.stringify(history))}catch(e){console.warn('Storage unavailable',e)}}
@@ -32,15 +32,23 @@ function norm(v){return String(v||'').toLowerCase().replace(/ё/g,'е').normaliz
 function toast(s){const e=$('#toast');e.textContent=s;e.classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.classList.add('hidden'),3000)}
 function setStatus(s){$('#status').textContent=s}
 const MANUAL_ALIASES=[
- {names:['четвертое крыло','четвёртое крыло','fourth wing'],kind:'title'},
- {names:['ребека яррос','ребекка яррос','ребекка ярросс','rebecca yarros'],kind:'author'},
- {names:['кристальный пик','crystal peak'],kind:'title'},
+ {names:['четвертое крыло','четвёртое крыло','fourth wing','fourth wing series'],kind:'title'},
+ {names:['ребека яррос','ребекка яррос','ребекка ярросс','rebecca yarros','rebecca f yarros'],kind:'author'},
+ {names:['кристальный пик','crystal peak','the crystal peak'],kind:'title'},
  {names:['анастасия гор'],kind:'author'}
 ];
 function manualVariants(q){const n=norm(q),out=[];for(const g of MANUAL_ALIASES)if(g.names.some(x=>n.includes(norm(x))||norm(x).includes(n)))out.push(...g.names);return out}
 const CYR={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
 function transliterate(q){return [...norm(q)].map(c=>CYR[c]??c).join('')}
-function queryVariants(q){const s=new Set([q.trim(),...manualVariants(q)]);const t=transliterate(q);if(t!==norm(q))s.add(t);return [...s].filter(Boolean).slice(0,8)}
+function queryVariants(q){
+ const s=new Set([q.trim(),...manualVariants(q)]), groups=MANUAL_ALIASES.filter(g=>g.names.some(n=>norm(q).includes(norm(n))||norm(n).includes(norm(q))));
+ for(const g of groups)for(const n of g.names)addVariant(s,n);
+ const title=groups.find(g=>g.kind==='title'),author=groups.find(g=>g.kind==='author');
+ if(title&&author)for(const t of title.names.slice(0,3))for(const a of author.names.slice(0,3))addVariant(s,t+' '+a);
+ const t=transliterate(q);if(t!==norm(q))s.add(t);
+ // Prioritize the literal request and known canonical title aliases before long combinations.
+ return [...s].filter(Boolean).slice(0,10)
+}
 async function getJson(url,timeout=9000){const c=new AbortController(),timer=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{signal:c.signal,headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(timer)}}
 function addVariant(set,v){const s=String(v||'').trim();if(s&&norm(s).length>2&&s.length<180)set.add(s)}
 async function resolveQueryVariants(query){
@@ -60,7 +68,10 @@ async function resolveQueryVariants(query){
 }
 function makeBook(b){return{id:String(b.id||b.isbn||b.title||Math.random()),title:b.title||'Без названия',author:b.author||'Автор не указан',year:b.year||'',cover:safeUrl(b.cover),source:b.source||'Каталог',read:safeUrl(b.read),download:safeUrl(b.download),language:String(b.language||'').toLowerCase(),isbn:b.isbn||'',age:b.age||'',mature:!!b.mature,workKey:b.workKey||''}}
 function tokens(s){return norm(s).split(' ').filter(x=>x.length>1)}
-function relevance(book,query){const q=norm(query),title=norm(book.title),author=norm(book.author);if(!q||!title)return 0;if(title===q)return 100;if(title.includes(q))return 96;
+function relevance(book,query){const q=norm(query),title=norm(book.title),author=norm(book.author);if(!q||!title)return 0;
+ const groups=MANUAL_ALIASES.filter(g=>g.kind==='title'&&g.names.some(n=>q.includes(norm(n))||norm(n).includes(q)));
+ for(const g of groups){const aliases=g.names.map(norm);if(aliases.some(n=>title===n||title.includes(n)||n.includes(title)))return 98;}
+ if(title===q)return 100;if(title.includes(q))return 96;
  const qt=tokens(q),tt=tokens(title),at=tokens(author);if(!qt.length)return 0;
  const titleHits=qt.filter(x=>tt.some(y=>y===x||y.startsWith(x)||x.startsWith(y))).length;const authorHits=qt.filter(x=>at.some(y=>y===x||y.startsWith(x)||x.startsWith(y))).length;
  const tr=titleHits/qt.length,ar=authorHits/qt.length;
@@ -82,7 +93,7 @@ function renderCatalog(q){const providers=[['Яндекс Книги','books.yan
 function card(b){const saved=favorites.some(x=>x.id===b.id),url=safeUrl(b.read||b.download),restricted=b.mature||b.age==='18+';const action=restricted?'<span class="open-link disabled">Возрастное ограничение источника</span>':url?`<a class="open-link" href="${esc(url)}" target="_blank" rel="noopener" onclick="rememberBook('${encodeURIComponent(b.id)}')">↗ Открыть источник</a>`:'<span class="open-link disabled">Ссылка не указана</span>';const rating=restricted?'<span class="age">Mature · ограниченный доступ</span>':'<span class="age-unknown">Возрастной рейтинг не указан</span>';return `<article class="book"><div class="cover">${b.cover?`<img loading="lazy" src="${esc(b.cover)}" alt="Обложка" onerror="this.remove()">`:'▤'}</div><h3>${esc(b.title)}</h3><div class="author">${esc(b.author)}</div><div class="meta">${esc(b.year||'Год неизвестен')} · <span class="badge">${esc(b.source)}</span>${rating}</div><div class="actions">${action}<button class="save ${saved?'saved':''}" type="button" aria-label="Избранное" onclick="toggleFavorite('${encodeURIComponent(b.id)}')">${saved?'♥':'♡'}</button></div></article>`;}
 function renderBooks(list,target){target.innerHTML=list.length?list.map(card).join(''):'<div class="empty"><b>Подходящих книг пока не найдено</b>Попробуй другое написание, имя автора или ISBN. Не каждый каталог индексирует все книги.</div>';}
 async function performSearch(query){query=query.trim();if(!query){toast('Введи название, автора или ISBN');return}const id=++searchId;lastQuery=query;$('#query').value=query;$('#resultTitle').textContent='Результаты: «'+query+'»';$('#count').textContent='Подготавливаем варианты…';$('#results').innerHTML=Array(8).fill('<div class="skeleton"></div>').join('');$('#retry').classList.remove('hidden');renderCatalog(query);showPage('search');let rows=[];const known=findVerified(query);if(known)rows.push(known);const funcs=[searchOpenLibrary,searchGoogle,searchGutendex,searchArchive,searchLOC,searchCrossref],names=['Open Library','Google Books','Gutendex','Internet Archive','Library of Congress','Crossref'];
- setStatus('Шаг 1/2: ищем альтернативные названия и варианты написания…');let variants=await resolveQueryVariants(query);if(id!==searchId)return;if(!variants.length)variants=[query];const selected=variants.slice(0,4);setStatus('Найдены варианты запроса: '+selected.join(' · ')+'. Проверяем 6 каталогов…');let completed=0,failed=0;const tasks=[];for(let i=0;i<funcs.length;i++)for(const v of selected)tasks.push({fn:funcs[i],name:names[i],q:v});
+ setStatus('Шаг 1/2: ищем альтернативные названия и варианты написания…');let variants=await resolveQueryVariants(query);if(id!==searchId)return;if(!variants.length)variants=[query];const selected=[...new Set(variants)].slice(0,4);setStatus('Найдены варианты запроса: '+selected.join(' · ')+'. Проверяем 6 каталогов…');let completed=0,failed=0;const tasks=[];for(let i=0;i<funcs.length;i++)for(const v of selected)tasks.push({fn:funcs[i],name:names[i],q:v});
  function update(){if(id!==searchId)return;currentBooks=mergeBooks(rows,query);if(known&&!currentBooks.some(x=>x.id===known.id)&&(!$('#source').value||$('#source').value===known.source)&&(!$('#lang').value||languageMatches(known,$('#lang').value))&&!$('#download').value)currentBooks.unshift(makeBook(known));renderBooks(currentBooks,$('#results'));$('#count').textContent='Найдено: '+currentBooks.length+' · проверено '+completed+'/'+tasks.length;}
  update();await runPool(tasks,4,async task=>{try{const data=await task.fn(task.q);if(id===searchId)rows.push(...data)}catch(e){failed++;console.warn(task.name,task.q,e.message)}finally{if(id===searchId){completed++;update();setStatus('Проверено '+completed+' из '+tasks.length+' запросов. '+(failed?'Ошибок каталогов: '+failed+'.':'Ошибок пока нет.'))}}});if(id!==searchId)return;update();$('#count').textContent=currentBooks.length+' результатов · запросов '+completed+'/'+tasks.length+(failed?' · ошибок '+failed:'');setStatus('Поиск завершён. Варианты: '+selected.join(' · ')+'.');if(!currentBooks.length)toast('Совпадений не найдено. Попробуй другое написание или ISBN.');}
 function toggleFavorite(encoded){const id=decodeURIComponent(encoded),b=currentBooks.find(x=>x.id===id)||favorites.find(x=>x.id===id);if(!b)return;const i=favorites.findIndex(x=>x.id===id);if(i>=0)favorites.splice(i,1);else favorites.unshift(b);saveStore();renderBooks(currentBooks,$('#results'));renderBooks(favorites,$('#favoritesGrid'));toast(i>=0?'Убрано из библиотеки':'Добавлено в библиотеку');}
